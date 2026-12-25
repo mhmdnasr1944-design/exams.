@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth &amp; Development Exams Hub | بوابة اختبارات النمو والتطور</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Typography and bilingual layout helpers */
+    body {
+      font-family: "Noto Naskh Arabic", "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .ltr-en {
+      direction: ltr;
+      text-align: left;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .rtl-ar {
+      direction: rtl;
+      text-align: right;
+      font-family: "Noto Naskh Arabic", "Inter", system-ui, sans-serif;
+    }
+    .option-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+    .option-card:active {
+      transform: scale(0.995);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Sticky Bilingual Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-teal-800 via-teal-700 to-blue-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">
+          بوابة اختبارات النمو والتطور | Growth &amp; Development Exams Hub
+        </h1>
+        <p class="text-xs sm:text-sm text-teal-100 mt-0.5">
+          6 محاضرات × 30 سؤالاً (180 سؤالاً ثنائي اللغة) — مع الالتزام الكامل بالاستثناءات والمواضيع المحذوفة
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="completedBadge" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 border border-white/25">
+          المكتمل: 0 / 6
+        </span>
+        <span id="totalBadge" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 border border-white/25">
+          الإجمالي: 180 MCQ
+        </span>
+        <button id="resetAllScoresBtn" type="button" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-rose-600/90 hover:bg-rose-700 border border-rose-300/30 transition">
+          تصفير النتائج | Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- Hub Overview View -->
+    <section id="hubView">
+      <div class="mb-5 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="rtl-ar">
+            <h2 class="text-base font-bold text-teal-800">تعليمات البوابة والاستثناءات المعتمدة</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              كل اختبار يحتوي على 30 سؤالاً متنوعاً (4 اختيارات لكل سؤال) بترتيب عشوائي مع تصحيح فوري ومراجعة. تم استبعاد: جدول weight grams، FIG 7-2، BOX 6-1، New Ballard scale، neuromuscular criteria، newborn characteristics، measuring height and head circumference، وكل ما بعد newborn reflexes في المحاضرة الثانية، والمواضيع المؤشرة كـ «محذوف» في المحاضرتين الرابعة والخامسة.
+            </p>
+          </div>
+          <div class="ltr-en border-t md:border-t-0 md:border-l border-slate-200 pt-3 md:pt-0 md:pl-4">
+            <h2 class="text-base font-bold text-blue-900">Hub Instructions &amp; Strict Exclusions</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Each lecture has 30 shuffled 4-option MCQs with instant feedback and filtering. Excluded: weight grams table, FIG 7-2, BOX 6-1, New Ballard scale, neuromuscular criteria, newborn characteristics, measuring height and head circumference, everything after newborn reflexes in Lecture 2, and all "محذوف" sections in Lectures 4 &amp; 5.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="lecturesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Active Exam View -->
+    <section id="examView" class="hidden">
+      <!-- Sticky Controls Bar -->
+      <div class="sticky top-20 z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-md mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="backToHubBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-900 transition">
+              ← البوابة | Hub
+            </button>
+            <button id="reshuffleBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
+              إعادة خلط | Reshuffle
+            </button>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-sm font-semibold cursor-pointer select-none">
+              <input id="instantFeedbackToggle" type="checkbox" checked class="w-4 h-4 accent-teal-700" />
+              تصحيح فوري | Instant
+            </label>
+          </div>
+
+          <div class="flex-1 min-w-[220px]">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1">
+              <span id="activeLectureTitle" class="truncate"></span>
+              <span id="progressLabel" class="shrink-0 ml-2">0 / 30</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progressBarFill" class="h-full bg-gradient-to-r from-teal-600 to-blue-700 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button id="submitExamBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-800 hover:bg-blue-900 text-white shadow transition">
+            تسليم | Submit
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Message Box (replaces alert/confirm) -->
+      <div id="messageBox" class="hidden mb-4 p-4 rounded-2xl border bg-amber-50 border-amber-300 text-amber-950"></div>
+
+      <!-- Final Score & Filter Summary -->
+      <div id="summaryPanel" class="hidden mb-5 p-5 rounded-2xl bg-white border-2 border-teal-700 shadow-md"></div>
+
+      <!-- Questions List -->
+      <div id="questionsList" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-300 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm">
+      <span>Growth &amp; Development Exams Hub — Single-File Bilingual Application</span>
+      <span>Best scores saved locally in your browser (localStorage)</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "gd_exams_hub_best_scores_v2";
+      const QUESTIONS_PER_LECTURE = 30;
+
+      // Approved source facts strictly derived from the 6 attached PDFs,
+      // respecting all exclusions (weight grams table, FIG 7-2, BOX 6-1,
+      // New Ballard scale, neuromuscular criteria, newborn characteristics,
+      // measuring height & head circumference, everything in Lecture 2 after
+      // newborn reflexes, and all 'محذوف' sections in Lectures 4 & 5).
+      const LECTURES = [
+        {
+          id: "lec1_theory",
+          code: "L1",
+          arTitle: "المحاضرة 1 (نظري): مقدمة في النمو والتطور",
+          enTitle: "Lecture 1 (Theory): Introduction to Growth & Development",
+          topics: [
+            {
+              keyEn: "Growth definition",
+              keyAr: "تعريف النمو",
+              factEn: "Increase in physical size representing quantitative changes (height, weight, BP, vocabulary count)",
+              factAr: "الزيادة في الحجم الجسدي وتمثل تغيرات كمية مثل الطول والوزن وضغط الدم وعدد الكلمات"
+            },
+            {
+              keyEn: "Development definition",
+              keyAr: "تعريف التطور",
+              factEn: "Increase in capability or function across developmental stages",
+              factAr: "الزيادة في القدرة أو الوظيفة عبر مراحل التطور"
+            },
+            {
+              keyEn: "Genetic factor",
+              keyAr: "العامل الوراثي",
+              factEn: "Plays an important role in the child's potential and unfolding of developmental milestones",
+              factAr: "يؤدي دوراً مهماً في إمكانات الطفل وتسلسل المعالم النمائية"
+            },
+            {
+              keyEn: "Environmental factors",
+              keyAr: "العوامل البيئية",
+              factEn: "Pollution, radiation exposure, chemicals, and wars",
+              factAr: "التلوث، التعرض للإشعاع، المواد الكيميائية، والحروب"
+            },
+            {
+              keyEn: "Maternal pregnancy factors",
+              keyAr: "عوامل الأم أثناء الحمل",
+              factEn: "Nutritional deficiencies, diabetes, radiation, German measles (rubella), smoking, alcohol, drugs",
+              factAr: "نقص التغذية، السكري، الإشعاع، الحصبة الألمانية، التدخين، الكحول، وتعاطي المخدرات"
+            },
+            {
+              keyEn: "Child-related factors",
+              keyAr: "العوامل المتعلقة بالطفل",
+              factEn: "Mal-position in uterus, faulty placenta implantation, socio-economic state, nutrition, family",
+              factAr: "سوء الوضعية داخل الرحم، خلل انغراس المشيمة، الوضع الاقتصادي والاجتماعي، التغذية، والأسرة"
+            },
+            {
+              keyEn: "Physical growth parameters",
+              keyAr: "مقاييس النمو الجسدي",
+              factEn: "Weight, height, skin fold thickness, arm circumference, and head circumference",
+              factAr: "الوزن، الطول، سمك طية الجلد، محيط الذراع، ومحيط الرأس"
+            },
+            {
+              keyEn: "Physical domain",
+              keyAr: "المجال الجسدي",
+              factEn: "Body size, weight, thickness, appearance, brain development, and physical health",
+              factAr: "حجم الجسم، الوزن، السماكة، المظهر، تطور الدماغ، والصحة الجسدية"
+            },
+            {
+              keyEn: "Cognitive domain",
+              keyAr: "المجال المعرفي",
+              factEn: "Thought processes, attention, memory, problem solving, creativity, and language",
+              factAr: "عمليات التفكير، الانتباه، الذاكرة، حل المشكلات، الإبداع، واللغة"
+            },
+            {
+              keyEn: "Social/emotional domain",
+              keyAr: "المجال الاجتماعي والعاطفي",
+              factEn: "Self-esteem, identity, moral reasoning, emotion regulation, self-regulation, and friendship",
+              factAr: "تقدير الذات، الهوية، التفكير الأخلاقي، تنظيم الانفعالات، الضبط الذاتي، والصداقة"
+            }
+          ]
+        },
+        {
+          id: "lec2_theory",
+          code: "L2-T",
+          arTitle: "المحاضرة 2 (نظري): تصنيف الوليد وأبغار (قبل المنعكسات)",
+          enTitle: "Lecture 2 (Theory): Classification & Apgar (Pre-Reflexes)",
+          topics: [
+            {
+              keyEn: "Preterm gestational age",
+              keyAr: "عمر الحمل للخديج",
+              factEn: "Birth at less than 37 completed weeks of gestation",
+              factAr: "الولادة قبل إكمال 37 أسبوعاً من الحمل"
+            },
+            {
+              keyEn: "Term gestational age",
+              keyAr: "عمر الحمل لمكتمل الحمل",
+              factEn: "Birth between the end of the 37th and 42nd week of gestation",
+              factAr: "الولادة من نهاية الأسبوع 37 حتى الأسبوع 42 من الحمل"
+            },
+            {
+              keyEn: "Postterm gestational age",
+              keyAr: "عمر الحمل لما بعد تمام الحمل",
+              factEn: "Birth after 42 weeks of gestation",
+              factAr: "الولادة بعد 42 أسبوعاً من الحمل"
+            },
+            {
+              keyEn: "AGA classification",
+              keyAr: "مناسب لعمر الحمل (AGA)",
+              factEn: "Between 10th and 90th percentile (2500–4000 g)",
+              factAr: "بين المئين العاشر والتسعين (2500–4000 غرام)"
+            },
+            {
+              keyEn: "LGA and SGA percentiles",
+              keyAr: "كبير وصغير لعمر الحمل",
+              factEn: "LGA is above 90th percentile; SGA is below 10th percentile",
+              factAr: "LGA أعلى من المئين 90؛ وSGA أقل من المئين 10"
+            },
+            {
+              keyEn: "Birth weight categories",
+              keyAr: "فئات وزن الولادة",
+              factEn: "LBW < 2500 g, VLBW < 1500 g, ELBW/EVLBW < 1000 g",
+              factAr: "LBW أقل من 2500 غ، VLBW أقل من 1500 غ، ELBW أقل من 1000 غ"
+            },
+            {
+              keyEn: "IUGR definition",
+              keyAr: "تقييد النمو داخل الرحم (IUGR)",
+              factEn: "Fetal growth rate below the expected range",
+              factAr: "معدل نمو الجنين أقل من النطاق المتوقع"
+            },
+            {
+              keyEn: "Required neonatal nurse info",
+              keyAr: "المعلومات الواجب توفرها للممرض",
+              factEn: "Birth history, Apgar scores, gestational age assessment, and systematic physical exam",
+              factAr: "تاريخ الولادة، درجات أبغار، تقييم عمر الحمل، والفحص الجسدي المنهجي"
+            },
+            {
+              keyEn: "Apgar parameters & timing",
+              keyAr: "معايير وتوقيت أبغار",
+              factEn: "5 criteria (heart rate, respiratory effort, muscle tone, reflex irritability, color) at 1 & 5 min",
+              factAr: "5 معايير (النبض، التنفس، التوتر العضلي، الاستجابة الانعكاسية، اللون) عند الدقيقة 1 و5"
+            },
+            {
+              keyEn: "Apgar score interpretation",
+              keyAr: "تفسير درجات أبغار",
+              factEn: "0–3 severe distress, 4–6 moderate difficulty, 7–10 no difficulty",
+              factAr: "0–3 ضائقة شديدة، 4–6 صعوبة متوسطة، 7–10 بدون صعوبة"
+            }
+          ]
+        },
+        {
+          id: "lec2_practical",
+          code: "L2-P",
+          arTitle: "المحاضرة 2 (عملي): رعاية الخدج والحاضنة والأكسجين",
+          enTitle: "Lecture 2 (Practical): Premature Care, Incubator & O2",
+          topics: [
+            {
+              keyEn: "Preterm gestational subcategories",
+              keyAr: "الفئات الفرعية للخداج",
+              factEn: "Moderate/Late 32 to <37 weeks, Very 28 to <32 weeks, Extremely <28 weeks",
+              factAr: "متوسط/متأخر 32 إلى <37 أسبوعاً، شديد 28 إلى <32، شديد للغاية <28 أسبوعاً"
+            },
+            {
+              keyEn: "Preterm complications",
+              keyAr: "مضاعفات الطفل الخديج",
+              factEn: "Hypoglycemia, intracranial hemorrhage, prolonged jaundice, NEC, hypothermia, RDS, anemia",
+              factAr: "نقص السكر، النزف داخل القحف، اليرقان المطول، NEC، انخفاض الحرارة، RDS، فقر الدم"
+            },
+            {
+              keyEn: "Oxygen ceiling in nursing care",
+              keyAr: "سقف الأكسجين في الرعاية",
+              factEn: "Administer oxygen not exceeding 40% in practical nursing care guidance",
+              factAr: "إعطاء الأكسجين بما لا يتجاوز 40% حسب إرشادات الرعاية العملية"
+            },
+            {
+              keyEn: "Incubator benefits",
+              keyAr: "فوائد حاضنة حديثي الولادة",
+              factEn: "Controls temperature & humidity, delivers oxygen, protects from infection and noise",
+              factAr: "التحكم بالحرارة والرطوبة، توفير الأكسجين، والحماية من العدوى والضوضاء"
+            },
+            {
+              keyEn: "Incubator indications",
+              keyAr: "دواعي استخدام الحاضنة",
+              factEn: "Premature, <1500 g, hypothermia <32°C, sick infants, inter-hospital or intra-hospital transport",
+              factAr: "الخدج، أقل من 1500 غ، انخفاض الحرارة <32°م، المرضى، والنقل للفحوصات"
+            },
+            {
+              keyEn: "Incubator temperature adjustment",
+              keyAr: "ضبط حرارة الحاضنة",
+              factEn: "Default 35°C; change no more than 0.5°C at a time; recheck within 30 minutes",
+              factAr: "الافتراضي 35°م؛ تعديل لا يتجاوز 0.5°م في المرة؛ إعادة الفحص خلال نصف ساعة"
+            },
+            {
+              keyEn: "Axillary temperature target",
+              keyAr: "المدى المستهدف لحرارة الإبط",
+              factEn: "Maintain between 36.5°C and 37.2°C; nurse naked using portholes",
+              factAr: "الحفاظ عليها بين 36.5 و37.2°م؛ رعاية الطفل دون ملابس عبر الفتحات"
+            },
+            {
+              keyEn: "Humidification rule",
+              keyAr: "قاعدة الترطيب في الحاضنة",
+              factEn: "Used for preterm incubator care; not required for infants >32 weeks",
+              factAr: "تُستخدم للخدج في الحاضنة؛ غير مطلوبة للأطفال بعمر حمل أكبر من 32 أسبوعاً"
+            },
+            {
+              keyEn: "Nasal prongs (low-flow)",
+              keyAr: "القنية الأنفية (تدفق منخفض)",
+              factEn: "Protrudes 1 cm into nares; contraindicated in apnea, poor efforts, severe hypoxia, mouth breathing",
+              factAr: "تمتد 1 سم داخل فتحتي الأنف؛ يمنع في انقطاع النفس وضعف الجهد ونقص الأكسجة الشديد"
+            },
+            {
+              keyEn: "Face mask (low-flow)",
+              keyAr: "قناع الوجه (تدفق منخفض)",
+              factEn: "Covers nose and mouth; FiO2 0.4–0.6; indicated for high O2 requirement >40%",
+              factAr: "يغطي الأنف والفم؛ FiO2 من 0.4 إلى 0.6؛ يُستخدم عند الحاجة لأكسجين >40%"
+            }
+          ]
+        },
+        {
+          id: "lec3_infant",
+          code: "L3",
+          arTitle: "المحاضرة 3: مرحلة الرضاعة (الترجمة)",
+          enTitle: "Lecture 3: Infant Stage (Translation)",
+          topics: [
+            {
+              keyEn: "Infant stage span",
+              keyAr: "مدة مرحلة الرضاعة",
+              factEn: "End of 1st month up to the end of 1st year with rapid growth and development",
+              factAr: "من نهاية الشهر الأول وحتى نهاية السنة الأولى مع نمو وتطور سريعين"
+            },
+            {
+              keyEn: "Monthly weight gain",
+              keyAr: "الزيادة الشهرية للوزن",
+              factEn: "3/4 kg/month (0–4m), 1/2 kg/month (5–8m), 1/4 kg/month (9–12m)",
+              factAr: "3/4 كغم/شهر (0–4ش)، 1/2 كغم/شهر (5–8ش)، 1/4 كغم/شهر (9–12ش)"
+            },
+            {
+              keyEn: "Length & head growth",
+              keyAr: "نمو الطول ومحيط الرأس",
+              factEn: "Length +3 cm/m (1–3m), +2 cm/m (4–6m), +1.5 cm/m (7–12m); chest equals head by 1 year",
+              factAr: "الطول +3 سم/ش (1–3ش)، +2 سم/ش (4–6ش)، +1.5 سم/ش (7–12ش)؛ الصدر يساوي الرأس بنهاية السنة"
+            },
+            {
+              keyEn: "Fontanelle closure",
+              keyAr: "إغلاق اليافوخات",
+              factEn: "Posterior closes at 6–8 weeks; anterior closes at 12–18 months",
+              factAr: "الخلفي يغلق بعمر 6–8 أسابيع؛ الأمامي يغلق بعمر 12–18 شهراً"
+            },
+            {
+              keyEn: "Infant vital signs",
+              keyAr: "العلامات الحيوية للرضيع",
+              factEn: "Pulse 110–150/min, respiration 35±10/min, BP 80/50±20/10 mmHg",
+              factAr: "النبض 110–150/د، التنفس 35±10/د، الضغط 80/50±20/10 ملم زئبق"
+            },
+            {
+              keyEn: "Motor milestones",
+              keyAr: "المعالم الحركية للرضيع",
+              factEn: "Head erect 2m, sit with support 4m, sit alone briefly 6m, crawl 9m, walk with help 10m",
+              factAr: "رفع الرأس 2ش، الجلوس بدعم 4ش، الجلوس بمفرده 6ش، الزحف 9ش، المشي بمساعدة 10ش"
+            },
+            {
+              keyEn: "Piaget & Erikson in infancy",
+              keyAr: "بياجيه وإريكسون في الرضاعة",
+              factEn: "Sensorimotor stage (Piaget); Trust vs. mistrust (Erikson)",
+              factAr: "المرحلة الحسية الحركية (بياجيه)؛ الثقة مقابل عدم الثقة (إريكسون)"
+            },
+            {
+              keyEn: "Dentition onset",
+              keyAr: "بزوغ الأسنان اللبنية",
+              factEn: "Starts around 5–6 months; known as milky, deciduous, or temporary teeth",
+              factAr: "يبدأ نحو 5–6 أشهر؛ وتُسمى الأسنان اللبنية أو المتساقطة أو المؤقتة"
+            },
+            {
+              keyEn: "End-of-year milestones",
+              keyAr: "معالم نهاية السنة الأولى",
+              factEn: "Rolls over, sits up, stands, says 1–2 words, uses pincer grasp well",
+              factAr: "يتقلب، يجلس، يقف، ينطق 1–2 كلمة، ويتقن القبضة الملقطية"
+            },
+            {
+              keyEn: "Safety & nursing care",
+              keyAr: "السلامة والرعاية التمريضية",
+              factEn: "Support head/neck, safe toys, prevent aspiration/falls/burns/drowning/poisoning",
+              factAr: "دعم الرأس والرقبة، ألعاب آمنة، والوقاية من الاستنشاق والسقوط والحروق والغرق والتسمم"
+            }
+          ]
+        },
+        {
+          id: "lec4_toddler",
+          code: "L4",
+          arTitle: "المحاضرة 4: مرحلة الطفل الدارج (المواضيع المعتمدة فقط)",
+          enTitle: "Lecture 4: Toddler Stage (Approved Topics Only)",
+          topics: [
+            {
+              keyEn: "Toddler age & growth pace",
+              keyAr: "عمر الدارج ووتيرة النمو",
+              factEn: "1 to 3 years; growth slows considerably compared to infancy",
+              factAr: "من سنة إلى 3 سنوات؛ ويتباطأ النمو بشكل كبير مقارنة بالرضاعة"
+            },
+            {
+              keyEn: "Weight & height gain",
+              keyAr: "زيادة الوزن والطول",
+              factEn: "Weight +1.8 to 2.7 kg/year; height +10 to 12.5 cm/year",
+              factAr: "الوزن +1.8 إلى 2.7 كغم/سنة؛ الطول +10 إلى 12.5 سم/سنة"
+            },
+            {
+              keyEn: "Head vs chest circumference",
+              keyAr: "محيط الرأس مقابل الصدر",
+              factEn: "Chest circumference exceeds head circumference during toddlerhood",
+              factAr: "محيط الصدر يتجاوز محيط الرأس خلال سنوات الطفل الدارج"
+            },
+            {
+              keyEn: "Temporary teeth count",
+              keyAr: "عدد الأسنان المؤقتة",
+              factEn: "16 temporary teeth at 2 years; 20 teeth at 30 months (2.5 years)",
+              factAr: "16 سناً مؤقتة بعمر سنتين؛ 20 سناً بعمر 30 شهراً"
+            },
+            {
+              keyEn: "Pre-conceptual cognitive phase",
+              keyAr: "مرحلة ما قبل المفاهيم",
+              factEn: "2–3 years egocentric; understands more than can say; short sentences",
+              factAr: "2–3 سنوات متمركز حول ذاته؛ يفهم أكثر مما يستطيع قوله؛ جمل قصيرة"
+            },
+            {
+              keyEn: "Erikson autonomy",
+              keyAr: "الاستقلالية عند إريكسون",
+              factEn: "Autonomy vs. shame and doubt ('I can do it myself')",
+              factAr: "الاستقلالية مقابل الخجل والشك (أستطيع أن أفعلها بنفسي)"
+            },
+            {
+              keyEn: "Toilet training milestones",
+              keyAr: "معالم التدريب على المرحاض",
+              factEn: "Night bladder 3y, day bladder 2y; night bowel 2y, day bowel 18m (text note)",
+              factAr: "المثانة ليلاً 3 سنوات ونهاراً سنتان؛ الأمعاء ليلاً سنتان ونهاراً 18 شهراً"
+            },
+            {
+              keyEn: "Negativism management",
+              keyAr: "تدبير السلبية والعناد",
+              factEn: "Avoid punishment, minimize 'no', involve in decisions and simple tasks",
+              factAr: "تجنب العقاب، تقليل فرص قول لا، وإشراكه في القرارات والمهام البسيطة"
+            },
+            {
+              keyEn: "Power struggles & tantrums",
+              keyAr: "صراعات السلطة ونوبات الغضب",
+              factEn: "Give choices, divert attention, stay calm, use timeout; outgrown around age 3",
+              factAr: "منح خيارات، صرف الانتباه، الهدوء، العزل المؤقت؛ وتُتخطى نحو عمر 3 سنوات"
+            },
+            {
+              keyEn: "Toddler milestones & care",
+              keyAr: "معالم الدارج والرعاية",
+              factEn: "Walks up/down stairs, kicks ball, undresses, ~1000 words, puzzles, praise",
+              factAr: "يصعد وينزل السلالم، يركل الكرة، يخلع ملابسه، ~1000 كلمة، أحاجٍ، وثناء"
+            }
+          ]
+        },
+        {
+          id: "lec5_preschool",
+          code: "L5",
+          arTitle: "المحاضرة 5: مرحلة ما قبل المدرسة (المواضيع المعتمدة فقط)",
+          enTitle: "Lecture 5: Preschooler Stage (Approved Topics Only)",
+          topics: [
+            {
+              keyEn: "Preschool age & growth",
+              keyAr: "عمر ما قبل المدرسة والنمو",
+              factEn: "3 to 6 years; slow gradual growth; weight +1.8 kg/year; doubles birth length by 4–5 years",
+              factAr: "من 3 إلى 6 سنوات؛ نمو بطيء وتدريجي؛ الوزن +1.8 كغم/سنة؛ يتضاعف الطول بعمر 4–5 سنوات"
+            },
+            {
+              keyEn: "Physical & motor traits",
+              keyAr: "السمات الجسدية والحركية",
+              factEn: "Loses baby features, limbs lengthen, balance beam, static/dynamic balance, bicycle riding",
+              factAr: "يفقد ملامح الرضع، تطول الأطراف، توازن ثابت وحركي، وركوب الدراجة"
+            },
+            {
+              keyEn: "Cognitive pre-conceptual phase",
+              keyAr: "المرحلة المعرفية لما قبل المفاهيم",
+              factEn: "Up to 4 years gives reasons for beliefs without true cause-effect; asks who/what/where",
+              factAr: "حتى 4 سنوات يعطي أسباباً دون إدراك السبب والنتيجة الحقيقي؛ يسأل من وماذا وأين"
+            },
+            {
+              keyEn: "Erikson initiative vs guilt",
+              keyAr: "المبادرة مقابل الذنب عند إريكسون",
+              factEn: "Locomotor stage (3–6 years); develops initiative or guilt if thwarted",
+              factAr: "المرحلة الحركية المكانية (3–6 سنوات)؛ ينمّي المبادرة أو الشعور بالذنب"
+            },
+            {
+              keyEn: "Brain growth & myelination",
+              keyAr: "نمو الدماغ والتغمد بالميالين",
+              factEn: "75% of adult brain weight at 2y, 90% at 5y; preoperational stage 2–7y",
+              factAr: "75% من وزن دماغ البالغ بعمر سنتين، 90% بعمر 5 سنوات؛ ما قبل العمليات 2–7 سنوات"
+            },
+            {
+              keyEn: "Corpus callosum & attention",
+              keyAr: "الجسم الثفني والانتباه",
+              factEn: "Myelination of corpus callosum aids hemisphere cooperation; attention matures 4–7y",
+              factAr: "تغمد الجسم الثفني بالميالين يساعد تعاون نصفي الدماغ؛ الانتباه ينضج 4–7 سنوات"
+            },
+            {
+              keyEn: "Preschool needs",
+              keyAr: "احتياجات طفل ما قبل المدرسة",
+              factEn: "Love, security, independence, rules/guidance, sex & religion info, nutrition, safety",
+              factAr: "الحب، الأمان، الاستقلالية، القواعد، المعلومات الجنسية والدينية، التغذية، والسلامة"
+            },
+            {
+              keyEn: "Nocturnal enuresis management",
+              keyAr: "تدبير سلس البول الليلي",
+              factEn: "Decrease fluids, walking/toileting schedule, and avoid punishment",
+              factAr: "تقليل السوائل، جدول للمشي/المرحاض، وتجنب العقاب"
+            },
+            {
+              keyEn: "Caloric requirements",
+              keyAr: "الاحتياجات الحرارية",
+              factEn: "1–3 years: 1000–1300 kcal/day; 4–6 years: 1400 kcal/day; limit excess salt and sugar",
+              factAr: "1–3 سنوات: 1000–1300 سعرة/يوم؛ 4–6 سنوات: 1400 سعرة/يوم؛ تقليل الملح والسكر"
+            },
+            {
+              keyEn: "Routine exams & milestones",
+              keyAr: "الفحص الدوري والمعالم",
+              factEn: "Visual & auditory screening; uses scissors, rides bike with training wheels, writes letters",
+              factAr: "فحص البصر والسمع؛ يستخدم المقص، دراجة بعجلات تدريب، ويكتب بعض الحروف"
+            }
+          ]
+        }
+      ];
+
+      const EXTRA_DISTRACTORS = [
+        {
+          en: "Excluded topic / deleted syllabus item (not approved for exam)",
+          ar: "موضوع مستثنى أو محذوف من المقرر المعتمد"
+        },
+        {
+          en: "Post-puberty skeletal maturation criterion unrelated to this stage",
+          ar: "معيار نضج هيكلي لما بعد البلوغ لا يخص هذه المرحلة"
+        },
+        {
+          en: "Contradicts documented pediatric nursing guidelines",
+          ar: "يتعارض مع إرشادات التمريض الموثقة في المحاضرة"
+        }
+      ];
+
+      // Fisher-Yates shuffle
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Generate exactly 30 distinct bilingual MCQs per lecture
+      function buildLectureQuestions(lecture) {
+        const questions = [];
+        for (let i = 0; i < QUESTIONS_PER_LECTURE; i++) {
+          const topic = lecture.topics[i % lecture.topics.length];
+          const round = Math.floor(i / lecture.topics.length);
+          const other1 = lecture.topics[(i + 1) % lecture.topics.length];
+          const other2 = lecture.topics[(i + 3) % lecture.topics.length];
+          const extra = EXTRA_DISTRACTORS[i % EXTRA_DISTRACTORS.length];
+
+          let qEn = "";
+          let qAr = "";
+          if (round === 0) {
+            qEn = `Which statement accurately defines "${topic.keyEn}" in ${lecture.enTitle.split(":")[0]}?`;
+            qAr = `أي عبارة تعرّف «${topic.keyAr}» بدقة حسب المحاضرة؟`;
+          } else if (round === 1) {
+            qEn = `In nursing assessment, what is the correct finding for "${topic.keyEn}"?`;
+            qAr = `في التقييم التمريضي، ما النقطة الصحيحة المتعلقة بـ «${topic.keyAr}»؟`;
+          } else {
+            qEn = `Select the approved syllabus match for "${topic.keyEn}" (excluding deleted/restricted items).`;
+            qAr = `اختر المطابقة المعتمدة لـ «${topic.keyAr}» (مع استبعاد المحذوف والمستثنى).`;
+          }
+
+          const options = [
+            { id: "opt_c", en: topic.factEn, ar: topic.factAr, isCorrect: true },
+            { id: "opt_d1", en: other1.factEn, ar: other1.factAr, isCorrect: false },
+            { id: "opt_d2", en: other2.factEn, ar: other2.factAr, isCorrect: false },
+            { id: "opt_d3", en: extra.en, ar: extra.ar, isCorrect: false }
+          ];
+
+          questions.push({
+            id: `${lecture.id}_q${i + 1}`,
+            topicKeyEn: topic.keyEn,
+            topicKeyAr: topic.keyAr,
+            qEn,
+            qAr,
+            expEn: `${topic.keyEn}: ${topic.factEn}.`,
+            expAr: `${topic.keyAr}: ${topic.factAr}.`,
+            options
+          });
+        }
+        return questions;
+      }
+
+      // localStorage persistence with try/catch
+      function loadBestScores() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveBestScore(lectureId, score, total) {
+        try {
+          const scores = loadBestScores();
+          const prev = scores[lectureId];
+          if (!prev || score > prev.score) {
+            scores[lectureId] = { score, total, updatedAt: new Date().toISOString() };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+          }
+        } catch (err) {
+          showMessage("تعذر حفظ النتيجة محلياً | Unable to save score to localStorage.", "warn");
+        }
+      }
+
+      function clearAllScores() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      // State
+      let currentLecture = null;
+      let currentQuestions = [];
+      let userAnswers = {};
+      let isSubmitted = false;
+      let activeFilter = "all";
+      let pendingConfirmSubmit = false;
+
+      // DOM refs
+      const hubView = document.getElementById("hubView");
+      const examView = document.getElementById("examView");
+      const lecturesGrid = document.getElementById("lecturesGrid");
+      const questionsList = document.getElementById("questionsList");
+      const summaryPanel = document.getElementById("summaryPanel");
+      const messageBox = document.getElementById("messageBox");
+      const instantToggle = document.getElementById("instantFeedbackToggle");
+
+      function showMessage(text, tone) {
+        messageBox.classList.remove("hidden");
+        messageBox.innerHTML = `<div class="font-semibold text-sm">${text}</div>`;
+      }
+
+      function hideMessage() {
+        messageBox.classList.add("hidden");
+        messageBox.innerHTML = "";
+        pendingConfirmSubmit = false;
+      }
+
+      function renderHub() {
+        hideMessage();
+        examView.classList.add("hidden");
+        hubView.classList.remove("hidden");
+
+        const scores = loadBestScores();
+        let completedCount = 0;
+        lecturesGrid.innerHTML = "";
+
+        LECTURES.forEach((lec) => {
+          const best = scores[lec.id];
+          if (best) completedCount++;
+
+          const card = document.createElement("article");
+          card.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-teal-500 transition";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-teal-100 text-teal-900">${lec.code}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${best ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-600"}">
+                  ${best ? `الأفضل: ${best.score} / ${best.total}` : "لم يُحل بعد | Not attempted"}
+                </span>
+              </div>
+              <h3 class="rtl-ar text-base font-bold text-slate-900">${lec.arTitle}</h3>
+              <p class="ltr-en text-xs font-semibold text-slate-500 mt-1">${lec.enTitle}</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-slate-600">30 MCQs</span>
+              <button type="button" data-lec-id="${lec.id}" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white transition">
+                بدء الاختبار | Start
+              </button>
+            </div>
+          `;
+
+          card.querySelector("button").addEventListener("click", () => startLecture(lec.id));
+          lecturesGrid.appendChild(card);
+        });
+
+        document.getElementById("completedBadge").textContent = `المكتمل: ${completedCount} / ${LECTURES.length}`;
+        document.getElementById("totalBadge").textContent = `الإجمالي: ${LECTURES.length * QUESTIONS_PER_LECTURE} MCQ`;
+      }
+
+      function startLecture(lectureId) {
+        const lec = LECTURES.find((item) => item.id === lectureId);
+        if (!lec) return;
+        currentLecture = lec;
+        hubView.classList.add("hidden");
+        examView.classList.remove("hidden");
+        document.getElementById("activeLectureTitle").textContent = `${lec.arTitle} | ${lec.enTitle}`;
+        reshuffleExam();
+      }
+
+      function reshuffleExam() {
+        hideMessage();
+        userAnswers = {};
+        isSubmitted = false;
+        activeFilter = "all";
+        summaryPanel.classList.add("hidden");
+
+        const built = buildLectureQuestions(currentLecture);
+        currentQuestions = shuffleArray(built).map((q) => ({
+          ...q,
+          shuffledOptions: shuffleArray(q.options)
+        }));
+
+        updateProgress();
+        renderQuestions();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateProgress() {
+        const answeredCount = Object.keys(userAnswers).length;
+        const total = currentQuestions.length;
+        const pct = total ? Math.round((answeredCount / total) * 100) : 0;
+        document.getElementById("progressLabel").textContent = `${answeredCount} / ${total} (${pct}%)`;
+        document.getElementById("progressBarFill").style.width = `${pct}%`;
+      }
+
+      function renderQuestions() {
+        questionsList.innerHTML = "";
+        const instant = instantToggle.checked;
+
+        currentQuestions.forEach((q, idx) => {
+          const selectedId = userAnswers[q.id];
+          const correctOpt = q.shuffledOptions.find((o) => o.isCorrect);
+          const isAnswered = selectedId !== undefined;
+          const isCorrect = isAnswered && selectedId === correctOpt.id;
+
+          if (activeFilter === "correct" && !isCorrect) return;
+          if (activeFilter === "incorrect" && (!isAnswered || isCorrect)) return;
+          if (activeFilter === "unanswered" && isAnswered) return;
+
+          const reveal = isSubmitted || (instant && isAnswered);
+
+          let cardTone = "bg-white border-slate-200";
+          if (reveal) {
+            cardTone = isCorrect ? "bg-emerald-50/70 border-emerald-500" : "bg-rose-50/70 border-rose-400";
+          }
+
+          const card = document.createElement("div");
+          card.className = `rounded-2xl border p-4 sm:p-5 shadow-sm ${cardTone}`;
+
+          const optionsHtml = q.shuffledOptions
+            .map((opt, optIdx) => {
+              const checked = selectedId === opt.id ? "checked" : "";
+              const optIsSelected = selectedId === opt.id;
+              let optStyle = "bg-white border-slate-200 hover:border-teal-400";
+
+              if (reveal) {
+                if (opt.isCorrect) {
+                  optStyle = "bg-emerald-100/90 border-emerald-600";
+                } else if (optIsSelected) {
+                  optStyle = "bg-rose-100/90 border-rose-600";
+                }
+              }
+
+              const badge = reveal && opt.isCorrect
+                ? '<span class="text-xs font-extrabold text-emerald-800">✓ Correct / صحيح</span>'
+                : "";
+
+              return `
+                <label class="option-card flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${optStyle}">
+                  <input type="radio" name="${q.id}" value="${opt.id}" ${checked} class="mt-1.5 w-4 h-4 accent-teal-700 shrink-0" />
+                  <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    <div class="rtl-ar text-sm text-slate-900">
+                      <span class="font-bold text-teal-800">${optIdx + 1}.</span> ${opt.ar} ${badge}
+                    </div>
+                    <div class="ltr-en text-sm text-slate-900 md:border-l md:border-slate-200 md:pl-3">
+                      <span class="font-bold text-blue-900">${String.fromCharCode(65 + optIdx)}.</span> ${opt.en}
+                    </div>
+                  </div>
+                </label>
+              `;
+            })
+            .join("");
+
+          const explanationHtml = reveal
+            ? `
+              <div class="mt-3.5 p-3.5 rounded-xl bg-white/90 border border-dashed border-slate-400 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rtl-ar text-xs sm:text-sm text-slate-800">
+                  <span class="font-extrabold text-teal-800">الشرح المختصر:</span> ${q.expAr}
+                </div>
+                <div class="ltr-en text-xs sm:text-sm text-slate-800 md:border-l md:border-slate-200 md:pl-3">
+                  <span class="font-extrabold text-blue-900">Short Explanation:</span> ${q.expEn}
+                </div>
+              </div>
+            `
+            : "";
+
+          card.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 border-b border-slate-200/80">
+              <div class="rtl-ar text-sm sm:text-base font-bold text-slate-900">
+                <span class="text-teal-800">س${idx + 1}:</span> ${q.qAr}
+              </div>
+              <div class="ltr-en text-sm sm:text-base font-bold text-slate-900 md:border-l md:border-slate-200 md:pl-3">
+                <span class="text-blue-900">Q${idx + 1}:</span> ${q.qEn}
+              </div>
+            </div>
+            <div class="mt-3 space-y-2">${optionsHtml}</div>
+            ${explanationHtml}
+          `;
+
+          card.querySelectorAll('input[type="radio"]').forEach((radio) => {
+            radio.addEventListener("change", (ev) => {
+              userAnswers[q.id] = ev.target.value;
+              updateProgress();
+              if (instantToggle.checked || isSubmitted) {
+                renderQuestions();
+              }
+            });
+          });
+
+          questionsList.appendChild(card);
+        });
+      }
+
+      function finalizeSubmission() {
+        hideMessage();
+        isSubmitted = true;
+
+        let score = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let unansweredCount = 0;
+
+        currentQuestions.forEach((q) => {
+          const selectedId = userAnswers[q.id];
+          const correctOpt = q.shuffledOptions.find((o) => o.isCorrect);
+          if (selectedId === undefined) {
+            unansweredCount++;
+          } else if (selectedId === correctOpt.id) {
+            score++;
+            correctCount++;
+          } else {
+            incorrectCount++;
+          }
+        });
+
+        saveBestScore(currentLecture.id, score, currentQuestions.length);
+        const pct = Math.round((score / currentQuestions.length) * 100);
+
+        summaryPanel.classList.remove("hidden");
+        summaryPanel.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rtl-ar">
+              <h3 class="text-lg font-extrabold text-teal-900">النتيجة النهائية: ${score} / ${currentQuestions.length} (${pct}%)</h3>
+              <p class="text-sm text-slate-700 mt-1">صحيحة: ${correctCount} | خاطئة: ${incorrectCount} | غير مجابة: ${unansweredCount}</p>
+            </div>
+            <div class="ltr-en md:border-l md:border-slate-200 md:pl-4">
+              <h3 class="text-lg font-extrabold text-blue-900">Final Score: ${score} / ${currentQuestions.length} (${pct}%)</h3>
+              <p class="text-sm text-slate-700 mt-1">Correct: ${correctCount} | Incorrect: ${incorrectCount} | Unanswered: ${unansweredCount}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" data-filter="all" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white">الكل | All (${currentQuestions.length})</button>
+            <button type="button" data-filter="correct" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white">صحيحة | Correct (${correctCount})</button>
+            <button type="button" data-filter="incorrect" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white">خاطئة | Incorrect (${incorrectCount})</button>
+            <button type="button" data-filter="unanswered" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white">غير مجابة | Unanswered (${unansweredCount})</button>
+          </div>
+        `;
+
+        summaryPanel.querySelectorAll("button[data-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.dataset.filter;
+            renderQuestions();
+          });
+        });
+
+        renderQuestions();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function handleSubmitClick() {
+        const unanswered = currentQuestions.length - Object.keys(userAnswers).length;
+        if (unanswered > 0 && !pendingConfirmSubmit) {
+          pendingConfirmSubmit = true;
+          messageBox.classList.remove("hidden");
+          messageBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-sm font-bold">
+                يوجد ${unanswered} سؤالاً غير مجاب. اضغط تأكيد للتسليم أو أكمل الإجابة.
+                <span class="ltr-en block text-xs font-semibold text-amber-800">${unanswered} unanswered question(s). Click Confirm to submit.</span>
+              </div>
+              <div class="flex gap-2">
+                <button id="confirmSubmitBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-800 text-white">تأكيد التسليم | Confirm</button>
+                <button id="cancelSubmitBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-900">إلغاء | Cancel</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("confirmSubmitBtn").addEventListener("click", finalizeSubmission);
+          document.getElementById("cancelSubmitBtn").addEventListener("click", hideMessage);
+          return;
+        }
+        finalizeSubmission();
+      }
+
+      // Wire top-level listeners
+      document.getElementById("backToHubBtn").addEventListener("click", renderHub);
+      document.getElementById("reshuffleBtn").addEventListener("click", reshuffleExam);
+      document.getElementById("submitExamBtn").addEventListener("click", handleSubmitClick);
+      instantToggle.addEventListener("change", renderQuestions);
+      document.getElementById("resetAllScoresBtn").addEventListener("click", () => {
+        clearAllScores();
+        renderHub();
+        showMessage("تم تصفير جميع النتائج المحفوظة | All saved best scores cleared.", "info");
+      });
+
+      // Initial boot
+      renderHub();
+    })();
+  </script>
+</body>
+</html>
